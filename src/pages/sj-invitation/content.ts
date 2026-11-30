@@ -74,6 +74,11 @@ export type Moment = {
   dressCode?: string
   /** Capacité limitée : affiche la mention « Places limitées ». */
   limited?: boolean
+  /**
+   * Ouvert à tous les invités : seuls ces moments sont montrés à une personne dont l'invitation n'est pas retrouvée
+   * (compte non relié à un invité). Indépendant de « limited » : un moment peut n'être ni limité ni ouvert à tous.
+   */
+  openToAll?: boolean
   /** Pastille d'avertissement affichée sous le texte (ex. moment sous réserve). */
   warning?: string
 }
@@ -123,9 +128,9 @@ export const DAYS: Day[] = [
   {
     date: "2027-06-28", label: "Lundi 28 juin", moments: [
       { sequenceId: "19eb750b-88d2-471e-b06d-749da2ee40c6", time: "Matinée", title: "Préparation des mariés", text: "Brunch, mise en beauté, habillage", placeId: "villas", limited: true },
-      { sequenceId: "baf9abc9-74fb-4273-a9ff-cd60a64bf5ec", time: "15 h 30", title: "Bénédiction à l'église", text: "Bénédiction religieuse selon la tradition catholique", placeId: "eglise" },
+      { sequenceId: "baf9abc9-74fb-4273-a9ff-cd60a64bf5ec", time: "15 h 30", title: "Bénédiction à l'église", text: "Bénédiction religieuse selon la tradition catholique", placeId: "eglise", openToAll: true },
       { sequenceId: "e19ecc45-67ae-4319-9887-6d67b39ed24e", time: "17 h 00", title: "Séance photo", text: "Portraits et photos de groupe", placeId: "photo" },
-      { sequenceId: "c14a9820-2d9f-466f-9d19-1b732b2733c1", time: "17 h 30 – fin de nuit", title: "Célébration de mariage", text: "Cocktail et dîner dansant", placeId: "ostara" },
+      { sequenceId: "c14a9820-2d9f-466f-9d19-1b732b2733c1", time: "17 h 30 – fin de nuit", title: "Célébration de mariage", text: "Cocktail et dîner dansant", placeId: "ostara", openToAll: true },
     ],
   },
 ]

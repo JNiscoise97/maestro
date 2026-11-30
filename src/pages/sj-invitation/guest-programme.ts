@@ -121,7 +121,8 @@ export function visibleDays(sequenceIds: Set<string> | null, onlyOpen = false, d
   return days
     .map((d) => ({
       ...d,
-      moments: d.moments.filter((m) => (sequenceIds ? sequenceIds.has(m.sequenceId) : true) && (!onlyOpen || !m.limited)),
+      // onlyOpen (invitation non retrouvée) : seulement les moments ouverts à tous (openToAll).
+      moments: d.moments.filter((m) => (sequenceIds ? sequenceIds.has(m.sequenceId) : true) && (!onlyOpen || !!m.openToAll)),
     }))
     .filter((d) => d.moments.length > 0)
 }

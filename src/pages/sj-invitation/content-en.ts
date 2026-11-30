@@ -82,9 +82,9 @@ export const DAYS: Day[] = [
   {
     date: "2027-06-28", label: "Monday 28 June", moments: [
       { sequenceId: "19eb750b-88d2-471e-b06d-749da2ee40c6", time: "Morning", title: "Getting ready", text: "Brunch, hair and make-up, dressing", placeId: "villas", limited: true },
-      { sequenceId: "baf9abc9-74fb-4273-a9ff-cd60a64bf5ec", time: "3:30 pm", title: "Church blessing", text: "Religious blessing in the Catholic tradition", placeId: "eglise" },
+      { sequenceId: "baf9abc9-74fb-4273-a9ff-cd60a64bf5ec", time: "3:30 pm", title: "Church blessing", text: "Religious blessing in the Catholic tradition", placeId: "eglise", openToAll: true },
       { sequenceId: "e19ecc45-67ae-4319-9887-6d67b39ed24e", time: "5 pm", title: "Photo session", text: "Portraits and group photos", placeId: "photo" },
-      { sequenceId: "c14a9820-2d9f-466f-9d19-1b732b2733c1", time: "5:30 pm – late", title: "Wedding celebration", text: "Cocktails and dinner with dancing", placeId: "ostara" },
+      { sequenceId: "c14a9820-2d9f-466f-9d19-1b732b2733c1", time: "5:30 pm – late", title: "Wedding celebration", text: "Cocktails and dinner with dancing", placeId: "ostara", openToAll: true },
     ],
   },
 ]

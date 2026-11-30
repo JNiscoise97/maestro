@@ -81,8 +81,9 @@ function scrollToId(id: string) {
 export function DetailsScreen({ member }: { member: GalleryMember }) {
   const { CORTEGE } = useContent()
   const view = useGuestView(member)
-  // Programme pas encore préparé (aucune séquence cochée) : ni lieux ni ambiance, pas de formulaire.
-  const pending = view.mode === "pending"
+  // Programme pas encore préparé (aucune séquence cochée) ou invitation non retrouvée (compte non relié à un invité) :
+  // aucun moment, ni lieux ni ambiance, pas de formulaire — seulement un message.
+  const pending = view.mode === "pending" || view.mode === "unknown"
   // Réponse enregistrée « non » : le mot de remerciement passe au conditionnel.
   const [declined, setDeclined] = useState(false)
 
@@ -153,7 +154,7 @@ export function DetailsScreen({ member }: { member: GalleryMember }) {
         {/* Onglet Répondre : formulaire (gardé monté, masqué hors de l'onglet, pour connaître une réponse « non »
             et ne pas perdre une saisie en cours) puis mot de remerciement. Formulaire absent du PDF. */}
         <div className={current === "reponse" ? "print:hidden" : "hidden"}>
-          {pending ? <RsvpPending /> : <RsvpSection member={member} days={view.days} guestId={view.guestId} onDeclined={setDeclined} />}
+          {pending ? <RsvpPending unknown={view.mode === "unknown"} /> : <RsvpSection member={member} days={view.days} guestId={view.guestId} onDeclined={setDeclined} />}
         </div>
         {show("reponse") && <ThanksSection declined={declined && !pending} />}
       </main>
@@ -216,7 +217,8 @@ function useGuestView(member: GalleryMember): GuestView {
   }, [guests, target])
 
   const base = { guestId: self?.id ?? member.guest_id ?? null, guests: guests ?? [], previewable, previewId, setPreviewId }
-  const unknown = { ...base, loading: false, mode: "unknown" as const, days: visibleDays(null, true, DAYS) }
+  // Invitation non retrouvée : aucun moment affiché, seulement un message (on ne devine pas son programme).
+  const unknown = { ...base, loading: false, mode: "unknown" as const, days: [] }
   if (!guests) return { ...base, loading: true, mode: "some", days: [] }
   if (isAdmin && !previewId) return { ...base, loading: false, mode: "all", days: visibleDays(null, false, DAYS) }
   if (!isAdmin && FULL_PROGRAMME_EMAILS.includes(member.email.trim().toLowerCase()))
@@ -580,16 +582,13 @@ function ProgrammeSection({ view }: { view: GuestView }) {
     }>
       {loading ? (
         <p className="text-center text-sm" style={muted} role="status">{UI.sections.programme.loading}</p>
-      ) : mode === "pending" ? (
-        <p className="mx-auto max-w-xl text-center text-lg leading-relaxed" style={heading}><T>{PROGRAMME.pending}</T></p>
+      ) : mode === "pending" || mode === "unknown" ? (
+        <p className="mx-auto max-w-xl text-center text-lg leading-relaxed" style={heading}><T>{mode === "unknown" ? PROGRAMME.unknownNote : PROGRAMME.pending}</T></p>
       ) : (
         <>
           <p className="mx-auto max-w-xl text-center text-sm leading-relaxed" style={muted}>
             <T>{mode === "all" ? PROGRAMME.introAll : PROGRAMME.introSome}</T>
           </p>
-          {mode === "unknown" && (
-            <p className="mx-auto mt-4 max-w-xl text-center text-xs italic leading-relaxed" style={muted}><T>{PROGRAMME.unknownNote}</T></p>
-          )}
           {hasLimited && (
             <p className="mx-auto mt-4 flex max-w-xl items-start justify-center gap-2 text-center text-xs leading-relaxed" style={muted}>
               <LimitedBadge /><T>{PROGRAMME.limitedNote}</T>
@@ -1385,11 +1384,11 @@ function PreviousAnswer({ response: r, moments, onEdit }: { response: RsvpRespon
 }
 
 /** Réponse impossible tant que le programme de l'invité n'est pas préparé. */
-function RsvpPending() {
+function RsvpPending({ unknown = false }: { unknown?: boolean }) {
   const { PROGRAMME, UI } = useContent()
   return (
     <Section id="reponse" eyebrow={UI.sections.reponse.eyebrow} title={UI.sections.reponse.title} narrow picto="enveloppe">
-      <p className="-mt-4 text-center text-sm leading-relaxed" style={muted}><T>{PROGRAMME.pendingReply}</T></p>
+      <p className="-mt-4 text-center text-sm leading-relaxed" style={muted}><T>{unknown ? PROGRAMME.unknownReply : PROGRAMME.pendingReply}</T></p>
     </Section>
   )
 }

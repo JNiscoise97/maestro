@@ -58,7 +58,8 @@ export const PROGRAMME = {
   limitedNote: "Moments marked “limited places” take place in a small group: please confirm your attendance as soon as possible.",
   pending: "Your programme is being prepared: come back soon to discover the moments we will share.",
   pendingReply: "You will be able to reply as soon as your programme is ready.",
-  unknownNote: "We haven't found your personal invitation yet: only the moments open to everyone are shown. Feel free to get in touch.",
+  unknownNote: "We haven't found your personal invitation yet. Feel free to get in touch.",
+  unknownReply: "You will be able to reply as soon as we have found your invitation.",
 }
 
 export const DAYS: Day[] = [

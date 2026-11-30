@@ -104,7 +104,8 @@ export const PROGRAMME = {
   /** Invité retrouvé mais aucune séquence cochée : programme pas encore préparé (ni lieux, ni formulaire de réponse). */
   pending: "Ton programme est en cours de préparation : reviens bientôt pour découvrir les moments que nous partagerons.",
   pendingReply: "Tu pourras nous répondre dès que ton programme sera prêt.",
-  unknownNote: "Nous n'avons pas encore retrouvé ton invitation personnalisée : seuls les moments ouverts à tous s'affichent. N'hésite pas à nous écrire.",
+  unknownNote: "Nous n'avons pas encore retrouvé ton invitation personnalisée. N'hésite pas à nous écrire.",
+  unknownReply: "Tu pourras nous répondre dès que nous aurons retrouvé ton invitation.",
 }
 
 export const DAYS: Day[] = [

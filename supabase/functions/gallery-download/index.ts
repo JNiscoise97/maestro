@@ -116,11 +116,17 @@ Deno.serve(async (req) => {
   try { body = await req.json() } catch { return json({ error: "invalid_body" }, 400) }
   const quality = body.quality === "hd" ? "hd" : "normal"
 
-  const [{ data: settings }, { data: photo }, { data: consentVersion }] = await Promise.all([
+  // `!album_id` : photos et catégories sont liées dans les deux sens (album_id, et cover_photo_id
+  // depuis 0152) ; sans cette précision la jointure est ambiguë et la requête échoue.
+  const [{ data: settings, error: settingsError }, { data: photo, error: photoError }, { data: consentVersion }] = await Promise.all([
     db.from(t("settings")).select("*").eq("id", 1).single(),
-    db.from(t("photos")).select("id, code, status, home_rank, display_path, original_path, original_filename, album:_20260725_gal_albums(hidden)").eq("id", body.photoId ?? "").maybeSingle(),
+    db.from(t("photos")).select("id, code, status, home_rank, display_path, original_path, original_filename, album:_20260725_gal_albums!album_id(hidden)").eq("id", body.photoId ?? "").maybeSingle(),
     db.from(t("consent_versions")).select("version").order("version", { ascending: false }).limit(1).maybeSingle(),
   ])
+  if (settingsError || photoError) {
+    console.error("[gallery-download]", settingsError ?? photoError)
+    return json({ error: "server" }, 500)
+  }
   if (!settings || !photo) return json({ error: "not_found" }, 404)
 
   const isAdmin = member.role === "admin"

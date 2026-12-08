@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Charte graphique · Invitation Jordan &amp; Sarah</title>
+<link rel="stylesheet" href="css/charte.css">
+<style>
+  /* Mise en page de la charte elle-même (pas de l'invitation). */
+  body { margin: 0; }
+  .doc { max-width: 64rem; margin: 0 auto; padding: 0 1rem 6rem; }
+  .doc > section { padding: 3.5rem 0 1rem; border-top: 1px solid var(--sj-line); }
+  .doc h2.part { font-family: var(--sj-heading); font-weight: 400; font-size: 2rem; margin: .25rem 0 .5rem; }
+  .doc .intro { color: var(--sj-muted); max-width: 44rem; font-size: .9375rem; }
+  .doc code { font-size: .8125rem; background: var(--sj-ivory); padding: .0625rem .3125rem; border: 1px solid var(--sj-line); }
+  .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); margin-top: 1.5rem; }
+  .grid.wide { grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+  .swatch { border: 1px solid var(--sj-line); }
+  .swatch .chip { height: 5rem; }
+  .swatch .meta { padding: .625rem .75rem; font-size: .8125rem; }
+  .swatch .meta b { display: block; font-weight: 600; }
+  .swatch .meta span { color: var(--sj-muted); }
+  .tile { border: 1px solid var(--sj-line); padding: 1rem; display: flex; flex-direction: column; align-items: center; gap: .5rem; text-align: center; font-size: .75rem; color: var(--sj-muted); }
+  .tile img { max-width: 100%; height: 6rem; object-fit: contain; }
+  .tile.tall img { height: 10rem; }
+  .specimen { border: 1px solid var(--sj-line); padding: 1.5rem; margin-top: 1rem; }
+  .specimen .label { font-size: .75rem; color: var(--sj-muted); margin-bottom: .75rem; font-family: var(--sj-body); font-style: normal; text-transform: none; letter-spacing: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1rem; }
+  table.spec { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: .875rem; }
+  table.spec th, table.spec td { text-align: left; padding: .5rem .75rem; border-bottom: 1px solid var(--sj-line); vertical-align: top; }
+  table.spec th { font-weight: 600; font-size: .75rem; color: var(--sj-muted); text-transform: uppercase; letter-spacing: .08em; }
+  .toc { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-top: 1.5rem; font-size: 11px; text-transform: uppercase; letter-spacing: .16em; }
+  .toc a { color: var(--sj-gold); text-decoration: none; border-bottom: 1px solid transparent; }
+  .toc a:hover { border-color: var(--sj-gold); }
+  .rules li { margin: .375rem 0; }
+  .stage { position: relative; padding: 2.5rem 1rem 3rem; }
+</style>
+</head>
+<body class="sj">
+
+<header class="sj-hero">
+  <img src="images/photos/details-fond.webp" alt="">
+  <p class="sj-eyebrow" style="color:#fff">Mariage · juin 2027</p>
+  <h1 class="sj-names sj-names--hero" style="margin:.5rem 0 0">
+    <span class="name">Jordan</span>
+    <span class="amp" aria-hidden="true"><span></span><i>&amp;</i><span></span></span>
+    <span class="name">Sarah</span>
+  </h1>
+  <div class="sj-rule" style="margin-top:2rem;color:#fff"></div>
+  <p class="greet" style="margin:1.5rem 0">Charte graphique de l'invitation en ligne</p>
+  <div class="sj-rule" style="color:#fff"></div>
+</header>
+
+<main class="doc">
+  <nav class="toc" aria-label="Sommaire">
+    <a href="#couleurs">Couleurs</a><a href="#typo">Typographie</a><a href="#noms">Noms</a><a href="#ornements">Ornements</a>
+    <a href="#pictos">Pictogrammes</a><a href="#moments">Icônes des moments</a><a href="#composants">Composants</a>
+    <a href="#cartes">Cartes</a><a href="#images">Images</a><a href="#formes">Ombres &amp; formes</a><a href="#regles">Règles</a><a href="#fichiers">Fichiers</a>
+  </nav>
+
+  <!-- ── Couleurs ─────────────────────────────────────────────── -->
+  <section id="couleurs">
+    <p class="sj-eyebrow">01</p>
+    <h2 class="part">Couleurs</h2>
+    <p class="intro">Une page blanche, de l'encre brun-noir et <b>une seule teinte d'or mat</b>, sans dégradé ni reflet (effet marquage à chaud). Les ombres sont toujours brun chaud, jamais grises.</p>
+    <div class="grid">
+      <div class="swatch"><div class="chip" style="background:#a8844f"></div><div class="meta"><b>Or mat</b>#a8844f<br><span>noms, sur-titres, filets, boutons, pictos</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#c7a160"></div><div class="meta"><b>Or clair</b>#c7a160<br><span>petits détails dessinés</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#2e2a25"></div><div class="meta"><b>Encre</b>#2e2a25<br><span>texte principal</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#766c63"></div><div class="meta"><b>Gris taupe</b>#766c63<br><span>texte secondaire</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#ffffff"></div><div class="meta"><b>Blanc papier</b>#ffffff<br><span>fond de page et cartes</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#faf8f4"></div><div class="meta"><b>Ivoire</b>#faf8f4<br><span>bandeaux secondaires</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#f8f4ec"></div><div class="meta"><b>Crème</b>#f8f4ec<br><span>papier crème (tourne-disque)</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#d8d2c8"></div><div class="meta"><b>Lin</b>#d8d2c8<br><span>champs, contours neutres</span></div></div>
+      <div class="swatch"><div class="chip" style="background:rgba(31,26,23,.12)"></div><div class="meta"><b>Filet</b>rgba(31,26,23,.12)<br><span>séparateurs, bordures</span></div></div>
+      <div class="swatch"><div class="chip" style="background:linear-gradient(180deg,rgba(20,16,12,.55),rgba(20,16,12,.45),rgba(20,16,12,.65))"></div><div class="meta"><b>Voile photo</b>rgba(20,16,12,.45–.65)<br><span>sur la photo d'en-tête</span></div></div>
+      <div class="swatch"><div class="chip" style="background:#fffbeb;border-bottom:1px solid #fcd34d"></div><div class="meta"><b>Avertissement</b>#fffbeb · #92400e<br><span>pastille « à confirmer »</span></div></div>
+    </div>
+  </section>
+
+  <!-- ── Typographie ──────────────────────────────────────────── -->
+  <section id="typo">
+    <p class="sj-eyebrow">02</p>
+    <h2 class="part">Typographie</h2>
+    <p class="intro"><b>Cormorant Garamond</b> (400 et 500, droit et italique) pour les titres, les noms et les phrases d'accueil : un serif de faire-part à fort contraste. <b>Geist</b> (variable) pour le texte courant, les libellés et les boutons.</p>
+    <div class="specimen sj-heading" style="font-size:3rem;line-height:1.1">Aa Bb Cc — Cormorant Garamond<br><i>Le « oui » officiel</i></div>
+    <div class="specimen" style="font-size:1.5rem">Aa Bb Cc — Geist · texte courant, boutons et libellés</div>
+    <table class="spec">
+      <thead><tr><th>Usage</th><th>Exemple</th><th>Réglages</th></tr></thead>
+      <tbody>
+        <tr><td>Sur-titre</td><td><span class="sj-eyebrow">Faire-part</span></td><td>Geist 10 px, capitales, espacement 0,35 em, or mat</td></tr>
+        <tr><td>Titre de rubrique</td><td><span class="sj-h2" style="font-size:2.25rem">L'invitation</span></td><td>Cormorant 36 px (48 px dès 640 px), léger</td></tr>
+        <tr><td>Titre de jour</td><td><span class="sj-heading sj-gold" style="font-size:1.875rem">Lundi 28 juin</span></td><td>Cormorant 30–36 px, or mat, filet doré dessous</td></tr>
+        <tr><td>Titre de moment</td><td><span class="sj-h3"><i class="sj-gold" style="font-size:1rem">II.</i> Bénédiction à l'église</span></td><td>Cormorant 24 px, numéro romain italique doré</td></tr>
+        <tr><td>Phrase d'accueil</td><td><span class="sj-lead">Maman, voici tout ce qu'il faut savoir…</span></td><td>Cormorant italique 24–30 px, entre deux filets</td></tr>
+        <tr><td>Texte courant</td><td>Le « oui » officiel, puis douceurs et champagne.</td><td>Geist 16–20 px, encre</td></tr>
+        <tr><td>Texte secondaire</td><td><span class="sj-muted" style="font-size:.875rem">14 h 30 · Mairie de Montpellier</span></td><td>Geist 14 px, gris taupe</td></tr>
+        <tr><td>Navigation, boutons</td><td><span style="font-size:11px;text-transform:uppercase;letter-spacing:.16em">Infos pratiques</span></td><td>Geist 11–12 px, capitales, 0,16–0,24 em</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ── Noms ─────────────────────────────────────────────────── -->
+  <section id="noms">
+    <p class="sj-eyebrow">03</p>
+    <h2 class="part">Les noms des mariés</h2>
+    <p class="intro">Toujours <b>Jordan avant Sarah</b>. Capitales fines très espacées (0,22 em) en or mat ; le « &amp; » en italique, réduit, entre deux filets fins. Empilés sur téléphone, sur une ligne à partir de 640 px. Sur photo : blanc avec une ombre portée douce.</p>
+    <div class="row" style="justify-content:space-around">
+      <div class="specimen"><p class="label">Téléphone (36 px)</p>
+        <p class="sj-names" style="font-size:2.25rem;margin:0"><span class="name">Jordan</span><span class="amp"><span></span><i>&amp;</i><span></span></span><span class="name">Sarah</span></p>
+      </div>
+      <div class="specimen"><p class="label">Tablette et ordinateur (48 px)</p>
+        <p class="sj-names" style="font-size:3rem;margin:0"><span class="name">Jordan &amp; Sarah</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Ornements ────────────────────────────────────────────── -->
+  <section id="ornements">
+    <p class="sj-eyebrow">04</p>
+    <h2 class="part">Ornements</h2>
+    <p class="intro">Le fleuron sépare le titre de chaque rubrique de son contenu. Les filets fins (1 px, or à 55–70 %) encadrent les phrases importantes.</p>
+    <div class="specimen"><p class="label">Fleuron (icones/pictos/fleuron.svg)</p><div class="sj-fleuron"><img src="icones/pictos/fleuron.svg" alt=""></div></div>
+    <div class="specimen"><p class="label">Filets autour d'une phrase</p>
+      <div class="sj-gold"><div class="sj-rule"></div></div>
+      <p class="sj-lead" style="text-align:center;margin:1rem 0">Nous serions très heureux de vous compter parmi nous.</p>
+      <div class="sj-gold"><div class="sj-rule"></div></div>
+    </div>
+  </section>
+
+  <!-- ── Pictogrammes ─────────────────────────────────────────── -->
+  <section id="pictos">
+    <p class="sj-eyebrow">05</p>
+    <h2 class="part">Pictogrammes dorés</h2>
+    <p class="intro">Dessin au trait or mat (épaisseur 1,5, extrémités arrondies, grille 48 × 48), placés au-dessus des titres de rubrique, flanqués de deux brins de feuillage. Fichiers SVG dans <code>icones/pictos/</code>.</p>
+    <div class="specimen" style="text-align:center"><p class="label">Avec les brins</p>
+      <span class="sj-picto"><img class="brin" src="icones/pictos/brin.svg" alt=""><img class="p" src="icones/pictos/enveloppe.svg" alt=""><img class="brin flip" src="icones/pictos/brin.svg" alt=""></span>
+    </div>
+    <div class="grid" id="picto-grid"></div>
+  </section>
+
+  <!-- ── Icônes des moments ───────────────────────────────────── -->
+  <section id="moments">
+    <p class="sj-eyebrow">06</p>
+    <h2 class="part">Icônes des moments</h2>
+    <p class="intro">Illustrations des mariés (WebP, fond transparent) à gauche de chaque moment du programme : 64 px sur téléphone, 80 px sur ordinateur. Fichiers dans <code>icones/moments/</code>.</p>
+    <div class="grid">
+      <div class="tile"><img src="icones/moments/icone-mairie.webp" alt="">Mairie · mariage civil</div>
+      <div class="tile"><img src="icones/moments/icone-coupes.webp" alt="">Coupes · goûter, cocktail</div>
+      <div class="tile"><img src="icones/moments/icone-panier.webp" alt="">Panier · pique-nique</div>
+      <div class="tile"><img src="icones/moments/icone-des.webp" alt="">Dés · soirée jeux</div>
+      <div class="tile"><img src="icones/moments/icone-lotus.webp" alt="">Lotus · nikkah</div>
+      <div class="tile"><img src="icones/moments/icone-tenues.webp" alt="">Tenues · préparation</div>
+      <div class="tile"><img src="icones/moments/icone-eglise.webp" alt="">Église · bénédiction</div>
+      <div class="tile"><img src="icones/moments/icone-appareil-photo.webp" alt="">Appareil photo · séance photo</div>
+      <div class="tile"><img src="icones/moments/icone-boule-a-facettes.webp" alt="">Boule à facettes · célébration</div>
+    </div>
+    <div class="specimen" style="margin-top:2rem"><p class="label">Un moment dans le programme</p>
+      <div style="display:grid;grid-template-columns:7rem 1fr;gap:.25rem 2rem;align-items:start">
+        <div style="text-align:right"><img src="icones/moments/icone-eglise.webp" alt="" style="width:5rem;height:5rem;object-fit:contain"><p class="sj-muted" style="font-size:.875rem;margin:.25rem 0 0">15 h 30</p></div>
+        <div>
+          <h4 class="sj-h3" style="margin:0"><i class="sj-gold" style="font-size:1rem;margin-right:.5rem">II.</i>Bénédiction à l'église </h4>
+          <p class="sj-muted" style="font-size:.875rem;margin:.25rem 0 0">Bénédiction religieuse selon la tradition catholique</p>
+                    <p style="margin:.5rem 0 0;font-size:.75rem"><a href="#" class="sj-gold" style="text-decoration:none">◉ Église Saint-Cléophas</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Composants ───────────────────────────────────────────── -->
+  <section id="composants">
+    <p class="sj-eyebrow">07</p>
+    <h2 class="part">Composants</h2>
+
+    <div class="specimen"><p class="label">Barre de navigation (collée en haut, 56 px, blanc à 92 % flouté)</p>
+      <div class="sj-nav" style="position:relative">
+        <div class="tabs">
+          <a href="#" aria-current="page">L'invitation</a><a href="#">Un mot de nous</a><a href="#">Le programme</a><a href="#">Infos pratiques</a><a href="#">Ambiance</a><a href="#">Questions</a>
+        </div>
+        <a class="reply" href="#">Répondre</a>
+        <span class="sj-lang"><b>fr</b> | en</span>
+      </div>
+    </div>
+
+    <div class="specimen"><p class="label">Boutons : contour or (survol : fond or), plein, petit</p>
+      <div class="row"><button class="sj-btn">Envoyer ma réponse</button><button class="sj-btn sj-btn--solid">Écouter</button><a class="sj-btn sj-btn--small" href="#">Itinéraire</a><button class="sj-btn" disabled>Désactivé</button></div>
+    </div>
+
+    <div class="specimen"><p class="label">Choix et pastilles</p>
+      <div class="row"><button class="sj-chip" aria-pressed="true">Oui</button><button class="sj-chip">Non</button><button class="sj-chip">Je ne sais pas encore</button>
+        <span class="sj-badge-limited">Places limitées</span><span class="sj-notice">⚠ Lieu communiqué prochainement</span></div>
+    </div>
+
+    <div class="specimen"><p class="label">Formulaire : étapes et champs soulignés</p>
+      <div class="sj-steps"><span class="on">1 · Toi</span><span>2 · Tes proches</span><span>3 · Les moments</span></div>
+      <div class="grid wide" style="margin-top:1rem">
+        <label><span class="sj-label">Prénom</span><input class="sj-field" value="Sarah"></label>
+        <label><span class="sj-label">Allergies ou régime</span><input class="sj-field" placeholder="Facultatif"></label>
+      </div>
+    </div>
+
+    <div class="specimen"><p class="label">Questions (repli)</p>
+      <div class="sj-faq">
+        <details open><summary>Le programme est-il le même pour tous ?</summary><p>Non : certains lieux ont une capacité limitée. Cette page affiche les moments auxquels tu es convié.</p></details>
+        <details><summary>Jusqu'à quand puis-je répondre ?</summary><p>Jusqu'au 15 février 2027.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Cartes ───────────────────────────────────────────────── -->
+  <section id="cartes">
+    <p class="sj-eyebrow">08</p>
+    <h2 class="part">Cartes et gabarit de rubrique</h2>
+    <p class="intro">Chaque rubrique est une carte blanche posée sur la page blanche, révélée en fondu au défilement. L'invitation utilise la <b>carte de faire-part</b> : coins échancrés et double filet doré qui suit la découpe. Les ornements (fleurs, alliances) débordent de la carte.</p>
+
+    <div class="stage">
+      <div class="sj-carte" style="max-width:40rem;margin:0 auto">
+        <div class="inner">
+          <div class="frame"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="arc a1"></i><i class="arc a2"></i><i class="arc a3"></i><i class="arc a4"></i></div>
+          <div class="sj-section-body" style="position:relative;text-align:center">
+            <div class="sj-section-head">
+              <p class="sj-eyebrow">Faire-part</p>
+              <h2 class="sj-h2">L'invitation</h2>
+              <div class="sj-fleuron" style="margin-top:1.25rem"><img src="icones/pictos/fleuron.svg" alt=""></div>
+            </div>
+            <div class="sj-heading" style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1rem 2.5rem;font-size:1.125rem"><div>M. Georges NISÇOISE<br>Mme Corine NISÇOISE</div><i class="sj-gold" style="font-size:1.25rem">et</i><div>M. Fida Aly HASSANALY<br>Mme Marie RASOANANDRASANA</div></div>
+            <p class="sj-heading" style="font-style:italic;font-size:1.25rem">ont la joie de vous faire part du mariage de leurs enfants</p>
+            <p class="sj-names" style="margin:2rem 0"><span class="name">Jordan &amp; Sarah</span></p>
+            <p class="sj-heading" style="font-size:1.25rem">qui sera célébré le lundi 28 juin 2027 à Montpellier.</p>
+          </div>
+        </div>
+      </div>
+      <img class="sj-flowers" src="images/fleurs/fleurs-couronne.webp" alt="" style="position:absolute;right:0;top:0;width:9rem">
+      <img class="sj-rings" src="images/decor/alliances.webp" alt="" style="position:absolute;left:1rem;bottom:0;width:6rem;transform:rotate(-12deg)">
+    </div>
+
+    <div class="grid wide" style="margin-top:2rem">
+      <div class="sj-paper"><div class="sj-section-body" style="padding:2rem 1.5rem;text-align:center">
+        <img src="icones/pictos/question.svg" alt="" style="height:2.75rem">
+        <p class="sj-eyebrow" style="margin-top:1rem">Tes questions</p><h2 class="sj-h2" style="font-size:2rem">Questions fréquentes</h2>
+        <p class="sj-muted" style="font-size:.8125rem;margin-top:1rem">Feuille simple : blanc + ombre douce brun chaud</p>
+      </div></div>
+      <div style="padding:1rem 2rem"><figure class="sj-polaroid" style="transform:rotate(-2.5deg)"><img src="images/photos/polaroid-invitation.webp" alt=""><figcaption>Polaroïd, rotation −2,5°</figcaption></figure></div>
+    </div>
+  </section>
+
+  <!-- ── Images ───────────────────────────────────────────────── -->
+  <section id="images">
+    <p class="sj-eyebrow">09</p>
+    <h2 class="part">Images et décor</h2>
+    <p class="intro">Fleurs blanches découpées (fond transparent) en ornement autour des cartes, avec une ombre portée douce ; ruban de satin ivoire ; alliances dorées ; tenues illustrées pour « Comment s'habiller ? ».</p>
+    <h3 class="sj-h3" style="margin-top:1.5rem">Fleurs</h3>
+    <div class="grid" id="flowers"></div>
+    <h3 class="sj-h3" style="margin-top:2rem">Décor et enveloppe</h3>
+    <div class="grid" id="decor"></div>
+    <h3 class="sj-h3" style="margin-top:2rem">Tenues</h3>
+    <div class="grid" id="tenues"></div>
+    <h3 class="sj-h3" style="margin-top:2rem">Photos</h3>
+    <p class="intro">En-tête : photo plein écran sous un voile sombre, textes blancs ; recadrage dédié aux téléphones (moins de 640 px) sur les mains et les verres.</p>
+    <div class="grid wide" id="photos"></div>
+  </section>
+
+  <!-- ── Formes ───────────────────────────────────────────────── -->
+  <section id="formes">
+    <p class="sj-eyebrow">10</p>
+    <h2 class="part">Ombres, formes et mouvement</h2>
+    <table class="spec">
+      <thead><tr><th>Jeton</th><th>Valeur</th><th>Usage</th></tr></thead>
+      <tbody>
+        <tr><td><code>--sj-radius</code></td><td>0 px</td><td>Angles droits partout (boutons, champs, cartes) ; seules les pastilles d'avertissement sont arrondies</td></tr>
+        <tr><td><code>--sj-shadow-paper</code></td><td>0 1px 3px rgba(70,52,25,.08), 0 18px 40px −22px rgba(70,52,25,.28)</td><td>Feuille de rubrique</td></tr>
+        <tr><td><code>--sj-shadow-carte</code></td><td>drop-shadow 0 1 1 (.1) + 0 18 22 (.22)</td><td>Carte de faire-part (suit la découpe)</td></tr>
+        <tr><td><code>--sj-shadow-polaroid</code></td><td>0 2px 3px (.12), 0 16px 30px −12px (.4)</td><td>Polaroïds</td></tr>
+        <tr><td><code>--sj-notch</code></td><td>22 px ; filet à 10 px du bord, arcs de 32 px</td><td>Coins échancrés de la carte</td></tr>
+        <tr><td><code>--sj-nav-height</code></td><td>56 px</td><td>Barre de navigation collée</td></tr>
+        <tr><td>Largeurs</td><td>56 rem (rubrique) · 42 rem (étroite)</td><td>Rubriques centrées, marges 16–24 px</td></tr>
+        <tr><td>Apparition</td><td>fondu 1 s + glissement 28 px (1,1 s, cubic-bezier(.2,.7,.2,1)) ; zoom 0,85 pour les ornements, décalé de 300 ms</td><td>Cartes et ornements au défilement ; désactivé si « réduire les animations »</td></tr>
+        <tr><td>Flèche</td><td>rebond 1 s</td><td>Invite à défiler sous l'en-tête</td></tr>
+      </tbody>
+    </table>
+    <div class="row" style="margin-top:1.5rem">
+      <div class="sj-reveal" data-reveal style="border:1px solid var(--sj-line);padding:1rem 1.5rem">Je suis apparu en fondu</div>
+      <span class="sj-gold sj-bounce" style="font-size:2rem;line-height:1" aria-hidden="true">⌄</span>
+    </div>
+  </section>
+
+  <!-- ── Règles ───────────────────────────────────────────────── -->
+  <section id="regles">
+    <p class="sj-eyebrow">11</p>
+    <h2 class="part">Règles d'usage</h2>
+    <ul class="rules">
+      <li><b>Une seule couleur d'accent</b> : l'or mat #a8844f. Pas de dégradé doré, pas de reflet, pas d'autre couleur vive.</li>
+      <li><b>Jordan avant Sarah</b>, partout (noms, adresse, parents : ceux de Jordan à gauche, ceux de Sarah à droite, « et » doré entre les deux).</li>
+      <li><b>Fond blanc</b> sur tous les écrans ; profondeur donnée par les ombres brun chaud, jamais par des aplats gris.</li>
+      <li><b>Cormorant</b> pour ce qui se lit comme un faire-part ; <b>Geist</b> pour ce qui s'utilise (boutons, libellés, formulaires).</li>
+      <li>Capitales <b>toujours espacées</b> (0,16 à 0,35 em) ; jamais de capitales serrées.</li>
+      <li>Angles droits ; les ornements (fleurs, alliances, ruban) débordent des cartes et n'interceptent pas les clics.</li>
+      <li>Tutoiement des invités sur l'invitation ; vouvoiement sur la galerie photos.</li>
+      <li>Alliances : image pngimg.com sous licence CC BY-NC 4.0 (usage non commercial, crédit en pied de page).</li>
+    </ul>
+  </section>
+
+  <!-- ── Fichiers ─────────────────────────────────────────────── -->
+  <section id="fichiers">
+    <p class="sj-eyebrow">12</p>
+    <h2 class="part">Contenu du dossier</h2>
+    <table class="spec">
+      <tbody>
+        <tr><td><code>css/charte.css</code></td><td>Polices, jetons (couleurs, ombres, tailles) et composants en CSS simple, réutilisables tels quels</td></tr>
+        <tr><td><code>fonts/</code></td><td>Cormorant Garamond 400 / 500, droit et italique ; Geist variable (WOFF2, alphabet latin)</td></tr>
+        <tr><td><code>icones/pictos/</code></td><td>19 pictogrammes dorés au trait + fleuron + brin de feuillage (SVG)</td></tr>
+        <tr><td><code>icones/moments/</code></td><td>9 illustrations des moments du programme (WebP)</td></tr>
+        <tr><td><code>images/fleurs/</code></td><td>9 compositions florales blanches (WebP, fond transparent)</td></tr>
+        <tr><td><code>images/decor/</code></td><td>Alliances, ruban, en-tête, enveloppes, 9 tenues (WebP)</td></tr>
+        <tr><td><code>images/photos/</code></td><td>Photo d'en-tête (ordinateur et téléphone), polaroïds (WebP)</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<script>
+  // Grilles d'images remplies à partir des noms de fichiers.
+  const fill = (id, dir, files, tall) => {
+    const el = document.getElementById(id)
+    for (const f of files) {
+      const t = document.createElement("div")
+      t.className = "tile" + (tall ? " tall" : "")
+      t.innerHTML = `<img src="${dir}/${f}" alt="" loading="lazy">${f.replace(/\.(svg|webp)$/, "")}`
+      el.appendChild(t)
+    }
+  }
+  fill("picto-grid", "icones/pictos", ["mairie","champagne","panier","jeux","lotus","pinceau","eglise","photo","boule","robe","train","avion","voiture","hotel","cadeau","question","enveloppe","coeurs","pin","fleuron","brin"].map((n) => n + ".svg"))
+  fill("flowers", "images/fleurs", ["coin-hortensia","coin-lys","bouquet-roses","orchidees","couronne","arums","guirlande-rose","guirlande-hortensia","guirlande-hibiscus"].map((n) => `fleurs-${n}.webp`))
+  fill("decor", "images/decor", ["alliances","ruban-satin","entete","invitation-enveloppe-fermee-or-mat","invitation-enveloppe-ouverte-alignee","invitation-enveloppe-poche"].map((n) => n + ".webp"))
+  fill("tenues", "images/decor", ["cocktail-courte","cocktail-drapee","cocktail-longue","creole-fleurie","creole-madras","detente","indienne-lehenga","indienne-sari","malgache-lamba"].map((n) => `tenue-${n}.webp`), true)
+  fill("photos", "images/photos", ["details-fond","details-fond-mobile","polaroid-invitation","polaroid-merci","polaroid-1","polaroid-2","polaroid-3","polaroid-4"].map((n) => n + ".webp"), true)
+  for (const img of document.querySelectorAll("#picto-grid img")) img.style.height = "3rem"
+
+  // Démonstration de l'apparition au défilement.
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target) } }))
+  document.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el))
+</script>
+</body>
+</html>

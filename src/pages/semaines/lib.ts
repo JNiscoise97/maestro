@@ -18,6 +18,8 @@ export const STATUS_LABEL = Object.fromEntries(STATUSES.map((s) => [s.id, s.labe
 /** Points Fibonacci ; au-delà de 8, la tâche est à découper. */
 export const POINTS: TaskPoints[] = [1, 2, 3, 5, 8, 13]
 export const MAX_POINTS = 8
+/** Durée indicative de chaque estimation. */
+export const POINTS_DURATION: Record<TaskPoints, string> = { 1: "10 min", 2: "30 min", 3: "1 h", 5: "3 h", 8: "5 h", 13: "+5 h" }
 export const pointsLabel = (p: TaskPoints | null) => (p == null ? "?" : p > MAX_POINTS ? "13+" : String(p))
 export const tooBig = (t: Pick<SprintTask, "points">) => (t.points ?? 0) > MAX_POINTS
 /** Pourquoi une tâche ne peut pas entrer dans la semaine (estimée, 8 points au plus, un porteur), ou null. */

@@ -12,7 +12,7 @@ import type { Sprint, SprintTask, TaskPatch, TaskPoints, TaskStatus } from "@/se
 import type { Pole } from "@/types/domain"
 import { overflowWarning, useTaskStatus } from "./actions"
 import {
-  MAX_POINTS, POINTS, STATUSES, deadlineState, ownerInitials, ownerLabel, pointsLabel, shortDay, sprintBlock as blockOf, sprintable, tooBig,
+  MAX_POINTS, POINTS, POINTS_DURATION, STATUSES, deadlineState, ownerInitials, ownerLabel, pointsLabel, shortDay, sprintBlock as blockOf, sprintable, tooBig,
   type Fiance,
 } from "./lib"
 
@@ -22,7 +22,7 @@ export const selectClass = "h-9 w-full rounded-md border bg-background px-2 text
 
 export function PointsChip({ points, className }: { points: TaskPoints | null; className?: string }) {
   return (
-    <span title={points == null ? "Pas encore estimée" : points > MAX_POINTS ? "Trop grosse : à découper" : `${points} point${points > 1 ? "s" : ""}`}
+    <span title={points == null ? "Pas encore estimée" : points > MAX_POINTS ? "Trop grosse : à découper" : `${points} point${points > 1 ? "s" : ""} ≈ ${POINTS_DURATION[points]}`}
       className={cn("inline-flex h-5 min-w-6 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums",
         points == null ? "border border-dashed text-muted-foreground"
           : points > MAX_POINTS ? "bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300"
@@ -183,7 +183,9 @@ export function TaskDialog({ task, open, onClose, fiances, poles, sprint, sprint
                 </button>
               ))}
             </div>
-            <p className="text-xs text-muted-foreground">1 ≈ une petite heure · 8 ≈ une grosse demi-journée · 13+ : trop gros, à découper.</p>
+            <p className="text-xs text-muted-foreground">
+              {POINTS.map((p) => `${p} = ${POINTS_DURATION[p]}`).join(" · ")} (trop gros, à découper).
+            </p>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">

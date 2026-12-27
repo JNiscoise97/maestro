@@ -12,7 +12,7 @@ import type { Pole } from "@/types/domain"
 import { useTaskStatus } from "./actions"
 import { Gauge, PointsChip, TaskLine, selectClass } from "./components"
 import {
-  MAX_POINTS, POINTS, STATUS_LABEL, dayLabel, deadlineState, iso, loadOf, nextSprintDates, rangeLabel, sprintBlock, today,
+  MAX_POINTS, POINTS, POINTS_DURATION, STATUS_LABEL, dayLabel, deadlineState, iso, loadOf, nextSprintDates, rangeLabel, sprintBlock, today,
   velocity, wednesdayOnOrAfter, type Fiance,
 } from "./lib"
 
@@ -293,8 +293,12 @@ function rank(t: SprintTask): number {
 function PointsLegend() {
   return (
     <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-      <PointsChip points={1} /> ≈ une petite heure <PointsChip points={8} /> ≈ une grosse demi-journée <PointsChip points={13} /> à découper
-      <PointsChip points={null} /> pas encore estimée
+      {POINTS.map((p) => (
+        <span key={p} className="inline-flex items-center gap-1">
+          <PointsChip points={p} /> {POINTS_DURATION[p]}{p > MAX_POINTS && " (à découper)"}
+        </span>
+      ))}
+      <span className="inline-flex items-center gap-1"><PointsChip points={null} /> pas encore estimée</span>
     </p>
   )
 }

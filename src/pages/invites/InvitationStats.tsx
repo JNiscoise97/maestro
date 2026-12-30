@@ -1,7 +1,9 @@
 import { useState } from "react"
-import { BarChart3, ChevronDown, ChevronRight } from "lucide-react"
+import { BarChart3, ChevronDown, ChevronRight, Search } from "lucide-react"
 
+import { PROSPECT_LISTS } from "@/lib/prospect"
 import { cn } from "@/lib/utils"
+import type { ProspectStatus } from "@/types/domain"
 
 /**
  * Statistiques de l'invitation en ligne, dépliables en haut de l'onglet (même présentation que le budget) :
@@ -18,7 +20,7 @@ export type MomentStat = {
 export type Slice = { key: string; label: string; color: string; value: number }
 export type SideStat = { key: string; label: string; yes: number; no: number; unsure: number; pending: number }
 /** Invité ramené à ce qui compte pour les prévisions : nom, enfant ou non, état de sa réponse. */
-export type ForecastGuest = { id: string; name: string; child: boolean; status: "yes" | "no" | "unsure" | "pending" }
+export type ForecastGuest = { id: string; name: string; child: boolean; status: "yes" | "no" | "unsure" | "pending"; list: ProspectStatus }
 /** Conviés prévus absents (« absent probable ») et prévus présents (les autres). */
 export type Forecast = { absent: ForecastGuest[]; present: ForecastGuest[] }
 
@@ -72,7 +74,7 @@ export function InvitationStats({ totals, moments, byList, bySide, responseDates
 
           {/* ── Prévisions d'absence ── */}
           <Chart title="Prévisions d'absence et réponses"
-            legend={<span className="text-[11px] text-muted-foreground">clique sur une ligne pour voir les noms</span>}>
+            legend={<span className="text-[11px] text-muted-foreground">clique sur une ligne pour voir les noms, par liste</span>}>
             <ForecastTable forecast={forecast} />
           </Chart>
 
@@ -132,50 +134,94 @@ export function InvitationStats({ totals, moments, byList, bySide, responseDates
  * Prévus présents : qui a répondu (et quoi), qui n'a pas encore répondu. Adultes et enfants à chaque ligne.
  */
 function ForecastTable({ forecast }: { forecast: Forecast }) {
+  const [query, setQuery] = useState("")
+  /** Listes retenues (vide = toutes). */
+  const [lists, setLists] = useState<Set<ProspectStatus>>(new Set())
+  const q = fold(query.trim())
+  const everyone = [...forecast.absent, ...forecast.present]
+  const available = PROSPECT_LISTS.filter((l) => everyone.some((g) => g.list === l.value))
+  const toggleList = (v: ProspectStatus) => setLists((s) => { const n = new Set(s); if (n.has(v)) n.delete(v); else n.add(v); return n })
+  // Recherche et filtre de liste : les chiffres et les noms ne gardent que les conviés retenus.
+  const keep = (list: ForecastGuest[]) => list.filter((g) => (!q || fold(g.name).includes(q)) && (!lists.size || lists.has(g.list)))
+  const absent = keep(forecast.absent)
+  const present = keep(forecast.present)
   const of = (list: ForecastGuest[], ...st: ForecastGuest["status"][]) => list.filter((g) => st.includes(g.status))
-  const { absent, present } = forecast
   const answered = of(present, "yes", "unsure", "no")
+  const row = { searching: !!q }
   return (
-    <div className="overflow-x-auto rounded-lg border border-border">
-      <table className="w-full text-sm">
-        <thead className="bg-muted/40 text-[11px] uppercase tracking-wide text-muted-foreground">
-          <tr>
-            <th className="px-3 py-2 text-left font-medium"></th>
-            <th className="w-20 px-3 py-2 text-right font-medium">Total</th>
-            <th className="w-20 px-3 py-2 text-right font-medium">Adultes</th>
-            <th className="w-20 px-3 py-2 text-right font-medium">Enfants</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border">
-          <ForecastRow label="Prévus absents" list={absent} strong />
-          <ForecastRow label="finalement présents" list={of(absent, "yes")} level={1} tone="ok" />
-          <ForecastRow label="ne savent pas encore" list={of(absent, "unsure")} level={1} tone="info" />
-          <ForecastRow label="absents confirmés" list={of(absent, "no")} level={1} />
-          <ForecastRow label="pas encore répondu" list={of(absent, "pending")} level={1} tone="warn" />
-          <ForecastRow label="Prévus présents" list={present} strong />
-          <ForecastRow label="ont répondu" list={answered} level={1} />
-          <ForecastRow label="présents" list={of(present, "yes")} level={2} tone="ok" />
-          <ForecastRow label="ne savent pas encore" list={of(present, "unsure")} level={2} tone="info" />
-          <ForecastRow label="finalement absents" list={of(present, "no")} level={2} />
-          <ForecastRow label="pas encore répondu" list={of(present, "pending")} level={1} tone="warn" />
-        </tbody>
-      </table>
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative w-full max-w-xs">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher un nom"
+            aria-label="Rechercher un nom dans les prévisions"
+            className="h-9 w-full rounded-md border border-border bg-background pl-8 pr-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/40" />
+        </div>
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtrer par liste">
+          <button type="button" onClick={() => setLists(new Set())} aria-pressed={!lists.size}
+            className={cn("h-7 rounded-full border px-2.5 text-xs", !lists.size ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted")}>
+            Toutes
+          </button>
+          {available.map((l) => (
+            <button key={l.value} type="button" onClick={() => toggleList(l.value)} aria-pressed={lists.has(l.value)}
+              className={cn("h-7 rounded-full border px-2.5 text-xs", lists.has(l.value) ? cn(l.color, "border-transparent ring-2 ring-primary/50") : "hover:bg-muted")}>
+              {l.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      {(q || lists.size > 0) && absent.length + present.length === 0 && <p className="text-xs text-muted-foreground">Aucun convié ne correspond.</p>}
+      <div className="overflow-x-auto rounded-lg border border-border">
+        <table className="w-full text-sm">
+          <thead className="bg-muted/40 text-[11px] uppercase tracking-wide text-muted-foreground">
+            <tr>
+              <th className="px-3 py-2 text-left font-medium"></th>
+              <th className="w-20 px-3 py-2 text-right font-medium">Total</th>
+              <th className="w-20 px-3 py-2 text-right font-medium">Adultes</th>
+              <th className="w-20 px-3 py-2 text-right font-medium">Enfants</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            <ForecastRow {...row} label="Prévus absents" list={absent} strong />
+            <ForecastRow {...row} label="finalement présents" list={of(absent, "yes")} level={1} tone="ok" />
+            <ForecastRow {...row} label="ne savent pas encore" list={of(absent, "unsure")} level={1} tone="info" />
+            <ForecastRow {...row} label="absents confirmés" list={of(absent, "no")} level={1} />
+            <ForecastRow {...row} label="pas encore répondu" list={of(absent, "pending")} level={1} tone="warn" />
+            <ForecastRow {...row} label="Prévus présents" list={present} strong />
+            <ForecastRow {...row} label="ont répondu" list={answered} level={1} />
+            <ForecastRow {...row} label="présents" list={of(present, "yes")} level={2} tone="ok" />
+            <ForecastRow {...row} label="ne savent pas encore" list={of(present, "unsure")} level={2} tone="info" />
+            <ForecastRow {...row} label="finalement absents" list={of(present, "no")} level={2} />
+            <ForecastRow {...row} label="pas encore répondu" list={of(present, "pending")} level={1} tone="warn" />
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }
 
-function ForecastRow({ label, list, level = 0, strong, tone }: {
+function ForecastRow({ label, list, level = 0, strong, tone, searching }: {
   label: string; list: ForecastGuest[]; level?: 0 | 1 | 2; strong?: boolean; tone?: "ok" | "warn" | "info"
+  /** Recherche en cours : les lignes de détail qui contiennent un nom trouvé s'ouvrent d'elles-mêmes. */
+  searching: boolean
 }) {
-  const [open, setOpen] = useState(false)
+  const [toggled, setToggled] = useState(false)
+  const open = list.length > 0 && (toggled || (searching && !strong))
   const children = list.filter((g) => g.child).length
-  const sorted = open ? [...list].sort((a, b) => Number(a.child) - Number(b.child) || a.name.localeCompare(b.name, "fr")) : []
+  const byList = open
+    ? PROSPECT_LISTS.map((l) => ({
+        ...l,
+        guests: list.filter((g) => g.list === l.value)
+          .sort((a, b) => Number(a.child) - Number(b.child) || a.name.localeCompare(b.name, "fr")),
+      })).filter((l) => l.guests.length > 0)
+    : []
   const color = tone === "ok" ? "text-emerald-600 dark:text-emerald-400" : tone === "warn" ? "text-amber-600" : tone === "info" ? "text-sky-700 dark:text-sky-400" : ""
+  const indent = level === 1 ? "pl-7" : level === 2 ? "pl-12" : ""
   return (
     <>
       <tr className={cn(strong && "bg-muted/20", list.length > 0 && "cursor-pointer hover:bg-muted/30")}
-        onClick={() => list.length && setOpen((o) => !o)} aria-expanded={list.length ? open : undefined}>
-        <td className={cn("px-3 py-1.5", strong && "font-semibold", level === 1 && "pl-7", level === 2 && "pl-12")}>
+        onClick={() => list.length && setToggled((o) => !o)} aria-expanded={list.length ? open : undefined}>
+        <td className={cn("px-3 py-1.5", strong && "font-semibold", indent)}>
           <span className="flex items-center gap-1">
             <ChevronRight className={cn("size-3.5 shrink-0 text-muted-foreground transition-transform", open && "rotate-90", !list.length && "invisible")} aria-hidden />
             {label}
@@ -187,18 +233,30 @@ function ForecastRow({ label, list, level = 0, strong, tone }: {
       </tr>
       {open && (
         <tr>
-          <td colSpan={4} className="bg-muted/10 px-3 py-2">
-            <p className={cn("text-xs leading-relaxed", level === 1 && "pl-4", level === 2 && "pl-9")}>
-              {sorted.map((g, i) => (
-                <span key={g.id}>{g.name}{g.child && <span className="text-muted-foreground"> (enfant)</span>}{i < sorted.length - 1 ? " · " : ""}</span>
+          <td colSpan={4} className="bg-muted/10 px-3 py-3">
+            <div className={cn("space-y-3", indent)}>
+              {byList.map((l) => (
+                <div key={l.value} className="space-y-1.5">
+                  <p className="flex items-center gap-2 text-xs font-semibold">
+                    <span className={cn("rounded-full px-2 py-0.5 text-[11px]", l.color)}>{l.label}</span>
+                    <span className="font-normal tabular-nums text-muted-foreground">{l.guests.length}</span>
+                  </p>
+                  <ul className="grid max-w-3xl list-disc gap-x-6 gap-y-0.5 pl-5 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                    {l.guests.map((g) => (
+                      <li key={g.id}>{g.name}{g.child && <span className="text-xs text-muted-foreground"> · enfant</span>}</li>
+                    ))}
+                  </ul>
+                </div>
               ))}
-            </p>
+            </div>
           </td>
         </tr>
       )}
     </>
   )
 }
+
+const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase()
 
 // ── Briques ───────────────────────────────────────────────────────────────────
 

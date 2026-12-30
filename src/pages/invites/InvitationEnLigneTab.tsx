@@ -246,7 +246,7 @@ export function InvitationEnLigneTab() {
     const out: Forecast = { absent: [], present: [] }
     for (const g of invited) {
       const child = g.isChild || /^(0|13)\s*-/.test(g.ageRange ?? "")
-      out[g.likelyAbsent ? "absent" : "present"].push({ id: g.id, name: g.fullName, child, status: statusIn(coverage, g.id) })
+      out[g.likelyAbsent ? "absent" : "present"].push({ id: g.id, name: g.fullName, child, status: statusIn(coverage, g.id), list: guestList(g) })
     }
     return out
   }, [invited, coverage])

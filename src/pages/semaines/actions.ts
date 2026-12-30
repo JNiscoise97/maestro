@@ -11,8 +11,7 @@ export const NEXT_STATUS: Partial<Record<TaskStatus, TaskStatus>> = {
 
 /**
  * Changement de statut et ses règles :
- *   · « Terminée » seulement depuis « À valider », et par l'autre fiancé que celui qui l'a soumise
- *     (il faut être connecté avec son propre compte pour valider) ;
+ *   · n'importe lequel des deux peut passer une tâche en « Terminée », depuis n'importe quel statut ;
  *   · au plus WIP_LIMIT tâches « En cours » par personne : finir avant de commencer.
  * `sprintTasks` : les tâches de la semaine (pour la limite).
  */
@@ -22,14 +21,6 @@ export function useTaskStatus(me: string | null, fiances: Fiance[], sprintTasks:
   /** Message si le passage est refusé, sinon null. */
   function refusal(t: SprintTask, to: TaskStatus): string | null {
     if (to === t.status) return null
-    if (to === "done") {
-      if (t.status !== "review") return "Passe d'abord la tâche en « À valider » : l'autre la validera."
-      if (!me) return "Connecte-toi avec ton propre compte pour valider."
-      if (t.submittedBy === me) {
-        const other = fiances.find((f) => f.id !== me)?.name ?? "l'autre"
-        return `C'est à ${other} de valider cette tâche.`
-      }
-    }
     if (to === "in_progress") {
       const people = t.owner === "both" ? fiances.map((f) => f.id) : t.owner ? [t.owner] : []
       const busy = people.filter((id) => sprintTasks.filter((x) => x.id !== t.id && x.status === "in_progress" && carries(x, id)).length >= WIP_LIMIT)

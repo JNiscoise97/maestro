@@ -29,7 +29,7 @@ const hoursToPoints = (h: number) => Math.round(h * POINTS_PER_HOUR * (1 - UNPLA
 const REVIEW_MINUTES = 20
 
 /**
- * Point hebdo (mercredi) : 1. valider ce qui est « À valider » (par l'autre), 2. trancher ce qui est « À discuter »,
+ * Point hebdo (mercredi) : 1. valider ce qui est « À valider » (par l'un ou l'autre), 2. trancher ce qui est « À discuter »,
  * 3. reporter ou renvoyer au backlog ce qui n'est pas terminé, 4. capacité de chacun, 5. remplir la semaine.
  * « Lancer la semaine » fait tout en une opération (fonction 0188). Sans semaine : premier lancement (étapes 4 et 5).
  * Le composant reste monté quand on change d'onglet : les choix en cours ne sont pas perdus.
@@ -124,7 +124,7 @@ export function WeeklyReview({ current, sprints, tasks, fiances, poles, me, onLa
 
       {current && (
         <section className="space-y-3">
-          {heading("Valider", `${doneNow.length} tâche${doneNow.length > 1 ? "s" : ""} terminée${doneNow.length > 1 ? "s" : ""} cette semaine. Ce qui est « À valider » se valide par l'autre.`)}
+          {heading("Valider", `${doneNow.length} tâche${doneNow.length > 1 ? "s" : ""} terminée${doneNow.length > 1 ? "s" : ""} cette semaine. Valide ce qui est « À valider » (l'un ou l'autre, peu importe).`)}
           {toValidate.length === 0 ? (
             <p className="pl-8 text-sm text-muted-foreground">Rien à valider.</p>
           ) : (

@@ -72,12 +72,6 @@ export function InvitationStats({ totals, moments, byList, bySide, responseDates
               sub={`date limite : ${new Date(`${deadline}T00:00:00`).toLocaleDateString("fr-FR")}`} />
           </div>
 
-          {/* ── Prévisions d'absence ── */}
-          <Chart title="Prévisions d'absence et réponses"
-            legend={<span className="text-[11px] text-muted-foreground">clique sur une ligne pour voir les noms, par liste</span>}>
-            <ForecastTable forecast={forecast} />
-          </Chart>
-
           {/* ── Réponses par moment ── */}
           <Chart title="Réponses par moment" legend={<StatusLegend />}>
             <StackedBars moments={moments} />
@@ -123,6 +117,12 @@ export function InvitationStats({ totals, moments, byList, bySide, responseDates
               <Timeline dates={responseDates} deadline={deadline} total={totals.invited} />
             </Chart>
           </div>
+
+          {/* ── Prévisions d'absence ── */}
+          <Chart title="Prévisions d'absence et réponses"
+            legend={<span className="text-[11px] text-muted-foreground">clique sur une ligne pour voir les noms, par liste</span>}>
+            <ForecastTable forecast={forecast} />
+          </Chart>
         </div>
       )}
     </section>

@@ -22,7 +22,7 @@ import { Input } from "@/components/ui/input"
 import { DAYS, RSVP } from "@/pages/sj-invitation/content"
 import { INVITATION_ROUTES } from "@/pages/sj-invitation/paths"
 import { simulateResponses } from "./invitation-demo"
-import { InvitationStats, type MomentStat, type SideStat, type Slice } from "./InvitationStats"
+import { InvitationStats, type Forecast, type MomentStat, type SideStat, type Slice } from "./InvitationStats"
 
 /**
  * Invités › Invitation en ligne : suivi de l'invitation /Jordan-Sarah-2027/invitation.
@@ -240,6 +240,17 @@ export function InvitationEnLigneTab() {
     return ["sarah", "jordan", "both", "none"].map((k) => map.get(k)).filter((s): s is SideStat => !!s)
   }, [invited, groupById, coverage])
 
+  // Prévisions d'absence (case « absent probable » de l'Atelier) face aux réponses reçues.
+  // Enfant : case « enfant » cochée, ou tranche d'âge 0-12 / 13-17 ans.
+  const forecast: Forecast = useMemo(() => {
+    const out: Forecast = { absent: [], present: [] }
+    for (const g of invited) {
+      const child = g.isChild || /^(0|13)\s*-/.test(g.ageRange ?? "")
+      out[g.likelyAbsent ? "absent" : "present"].push({ id: g.id, name: g.fullName, child, status: statusIn(coverage, g.id) })
+    }
+    return out
+  }, [invited, coverage])
+
   // Date de réponse de chaque invité couvert (courbe d'arrivée des réponses).
   const responseDates = useMemo(
     () => invited.map((g) => coverage.get(g.id)?.response.createdAt.slice(0, 10)).filter((d): d is string => !!d),
@@ -351,7 +362,7 @@ export function InvitationEnLigneTab() {
       )}
 
       <InvitationStats totals={totals} moments={byMoment} byList={byList} bySide={bySide}
-        responseDates={responseDates} deadline={RSVP.deadlineDate} />
+        responseDates={responseDates} deadline={RSVP.deadlineDate} forecast={forecast} />
 
       {/* Par moment */}
       <section className="space-y-3">

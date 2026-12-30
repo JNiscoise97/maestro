@@ -1,12 +1,12 @@
 import { useState } from "react"
-import { BarChart3, ChevronDown } from "lucide-react"
+import { BarChart3, ChevronDown, ChevronRight } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
 /**
  * Statistiques de l'invitation en ligne, dépliables en haut de l'onglet (même présentation que le budget) :
  * indicateurs, réponses par moment, conviés et personnes annoncées par moment, parts (réponses, listes, côtés)
- * et arrivée des réponses jusqu'à la date limite.
+ * arrivée des réponses jusqu'à la date limite, et prévisions d'absence face aux réponses.
  */
 
 export type MomentStat = {
@@ -17,12 +17,16 @@ export type MomentStat = {
 }
 export type Slice = { key: string; label: string; color: string; value: number }
 export type SideStat = { key: string; label: string; yes: number; no: number; unsure: number; pending: number }
+/** Invité ramené à ce qui compte pour les prévisions : nom, enfant ou non, état de sa réponse. */
+export type ForecastGuest = { id: string; name: string; child: boolean; status: "yes" | "no" | "unsure" | "pending" }
+/** Conviés prévus absents (« absent probable ») et prévus présents (les autres). */
+export type Forecast = { absent: ForecastGuest[]; present: ForecastGuest[] }
 
 const STATUS_COLORS = { yes: "#3f8f5a", no: "#9ca3af", unsure: "#5b8fc9", pending: "#d9a441" }
 const STATUS_KEYS = ["yes", "no", "unsure", "pending"] as const
 const OPEN_KEY = "sj-invitation-stats-ouvert"
 
-export function InvitationStats({ totals, moments, byList, bySide, responseDates, deadline }: {
+export function InvitationStats({ totals, moments, byList, bySide, responseDates, deadline, forecast }: {
   totals: { invited: number; yes: number; no: number; unsure: number; pending: number; people: number; under10: number; responses: number }
   moments: MomentStat[]
   byList: Slice[]
@@ -31,6 +35,7 @@ export function InvitationStats({ totals, moments, byList, bySide, responseDates
   responseDates: string[]
   /** Date limite de réponse (AAAA-MM-JJ). */
   deadline: string
+  forecast: Forecast
 }) {
   const [open, setOpen] = useState(() => { try { return localStorage.getItem(OPEN_KEY) !== "0" } catch { return true } })
   const toggle = () => setOpen((o) => { try { localStorage.setItem(OPEN_KEY, o ? "0" : "1") } catch { /* stockage indisponible */ } return !o })
@@ -64,6 +69,12 @@ export function InvitationStats({ totals, moments, byList, bySide, responseDates
             <Metric label="Sans réponse" value={String(totals.pending)} tone={totals.pending ? "warn" : "ok"}
               sub={`date limite : ${new Date(`${deadline}T00:00:00`).toLocaleDateString("fr-FR")}`} />
           </div>
+
+          {/* ── Prévisions d'absence ── */}
+          <Chart title="Prévisions d'absence et réponses"
+            legend={<span className="text-[11px] text-muted-foreground">clique sur une ligne pour voir les noms</span>}>
+            <ForecastTable forecast={forecast} />
+          </Chart>
 
           {/* ── Réponses par moment ── */}
           <Chart title="Réponses par moment" legend={<StatusLegend />}>
@@ -113,6 +124,79 @@ export function InvitationStats({ totals, moments, byList, bySide, responseDates
         </div>
       )}
     </section>
+  )
+}
+
+/**
+ * Prévus absents : combien viennent finalement, hésitent, confirment leur absence ou n'ont pas répondu.
+ * Prévus présents : qui a répondu (et quoi), qui n'a pas encore répondu. Adultes et enfants à chaque ligne.
+ */
+function ForecastTable({ forecast }: { forecast: Forecast }) {
+  const of = (list: ForecastGuest[], ...st: ForecastGuest["status"][]) => list.filter((g) => st.includes(g.status))
+  const { absent, present } = forecast
+  const answered = of(present, "yes", "unsure", "no")
+  return (
+    <div className="overflow-x-auto rounded-lg border border-border">
+      <table className="w-full text-sm">
+        <thead className="bg-muted/40 text-[11px] uppercase tracking-wide text-muted-foreground">
+          <tr>
+            <th className="px-3 py-2 text-left font-medium"></th>
+            <th className="w-20 px-3 py-2 text-right font-medium">Total</th>
+            <th className="w-20 px-3 py-2 text-right font-medium">Adultes</th>
+            <th className="w-20 px-3 py-2 text-right font-medium">Enfants</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border">
+          <ForecastRow label="Prévus absents" list={absent} strong />
+          <ForecastRow label="finalement présents" list={of(absent, "yes")} level={1} tone="ok" />
+          <ForecastRow label="ne savent pas encore" list={of(absent, "unsure")} level={1} tone="info" />
+          <ForecastRow label="absents confirmés" list={of(absent, "no")} level={1} />
+          <ForecastRow label="pas encore répondu" list={of(absent, "pending")} level={1} tone="warn" />
+          <ForecastRow label="Prévus présents" list={present} strong />
+          <ForecastRow label="ont répondu" list={answered} level={1} />
+          <ForecastRow label="présents" list={of(present, "yes")} level={2} tone="ok" />
+          <ForecastRow label="ne savent pas encore" list={of(present, "unsure")} level={2} tone="info" />
+          <ForecastRow label="finalement absents" list={of(present, "no")} level={2} />
+          <ForecastRow label="pas encore répondu" list={of(present, "pending")} level={1} tone="warn" />
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+function ForecastRow({ label, list, level = 0, strong, tone }: {
+  label: string; list: ForecastGuest[]; level?: 0 | 1 | 2; strong?: boolean; tone?: "ok" | "warn" | "info"
+}) {
+  const [open, setOpen] = useState(false)
+  const children = list.filter((g) => g.child).length
+  const sorted = open ? [...list].sort((a, b) => Number(a.child) - Number(b.child) || a.name.localeCompare(b.name, "fr")) : []
+  const color = tone === "ok" ? "text-emerald-600 dark:text-emerald-400" : tone === "warn" ? "text-amber-600" : tone === "info" ? "text-sky-700 dark:text-sky-400" : ""
+  return (
+    <>
+      <tr className={cn(strong && "bg-muted/20", list.length > 0 && "cursor-pointer hover:bg-muted/30")}
+        onClick={() => list.length && setOpen((o) => !o)} aria-expanded={list.length ? open : undefined}>
+        <td className={cn("px-3 py-1.5", strong && "font-semibold", level === 1 && "pl-7", level === 2 && "pl-12")}>
+          <span className="flex items-center gap-1">
+            <ChevronRight className={cn("size-3.5 shrink-0 text-muted-foreground transition-transform", open && "rotate-90", !list.length && "invisible")} aria-hidden />
+            {label}
+          </span>
+        </td>
+        <td className={cn("px-3 py-1.5 text-right tabular-nums", strong && "font-semibold", color)}>{list.length}</td>
+        <td className="px-3 py-1.5 text-right tabular-nums text-muted-foreground">{list.length - children}</td>
+        <td className="px-3 py-1.5 text-right tabular-nums text-muted-foreground">{children}</td>
+      </tr>
+      {open && (
+        <tr>
+          <td colSpan={4} className="bg-muted/10 px-3 py-2">
+            <p className={cn("text-xs leading-relaxed", level === 1 && "pl-4", level === 2 && "pl-9")}>
+              {sorted.map((g, i) => (
+                <span key={g.id}>{g.name}{g.child && <span className="text-muted-foreground"> (enfant)</span>}{i < sorted.length - 1 ? " · " : ""}</span>
+              ))}
+            </p>
+          </td>
+        </tr>
+      )}
+    </>
   )
 }
 

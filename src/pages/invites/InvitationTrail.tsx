@@ -6,8 +6,10 @@ import { statusIn, type Coverage } from "./invitation-coverage"
 
 /** Où en est un invité avec l'invitation : reçue, vue, réponse (et son message, en entier). */
 export type Trail = {
-  /** Date d'envoi de cette communication (à lui ou à son inséparable), ou null. */
+  /** Date d'envoi de l'invitation (à lui ou à son inséparable), ou null. */
   sentAt: string | null
+  /** Nom de la communication de l'invitation (M-6). */
+  commName: string
   /** Dernière connexion ou visite de l'invitation (journal), ou null. */
   lastVisit: string | null
   coverage: Map<string, Coverage>
@@ -36,7 +38,7 @@ export function InvitationTrail({ guest, trail }: { guest: Guest; trail: Trail }
   return (
     <div className="space-y-1.5 rounded-lg bg-muted/40 px-3 py-2 text-xs">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <Step icon={Send} ok={!!trail.sentAt} label={trail.sentAt ? `Reçue le ${day(trail.sentAt)}` : "Pas encore reçue"} />
+        <Step icon={Send} ok={!!trail.sentAt} label={trail.sentAt ? `Invitation (${trail.commName}) reçue le ${day(trail.sentAt)}` : `Invitation (${trail.commName}) pas encore envoyée`} />
         <Step icon={Eye} ok={!!trail.lastVisit}
           label={trail.lastVisit ? `Vue · dernière visite le ${day(trail.lastVisit)}` : "Pas encore vue"} />
         <span className="inline-flex items-center gap-1.5">

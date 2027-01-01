@@ -238,7 +238,11 @@ type GuestStatus =
   | { kind: "direct"; sendId: string }
   | { kind: "via_partner"; partnerName: string }
 
-function CommTracking({ comm, guests, groups }: { comm: Communication; guests: Guest[]; groups: GuestGroup[] }) {
+function CommTracking({ comm, guests, groups, invitationComm }: {
+  comm: Communication; guests: Guest[]; groups: GuestGroup[]
+  /** Communication de l'invitation (M-6) : « reçue » du suivi de l'invitation, quelle que soit la communication affichée. */
+  invitationComm: Communication | null
+}) {
   const [filter, setFilter] = useState<SendFilter>("pending")
   const [senderFilter, setSenderFilter] = useState<SenderFilter>("all")
   const [readyOnly, setReadyOnly] = useState(false)
@@ -246,6 +250,7 @@ function CommTracking({ comm, guests, groups }: { comm: Communication; guests: G
   const [showTrail, setShowTrail] = useState(false)
   const { data: responses = [] } = useRsvpResponses()
   const { data: activity = [] } = useInvitationActivity()
+  const { data: invitationSends = [] } = useCommunicationSends(showTrail ? (invitationComm?.id ?? comm.id) : null)
   const { data: sends = [], isLoading } = useCommunicationSends(comm.id)
   const { data: prepRows = [] } = useCommunicationPrep(comm.id)
   const savePrep = useSaveCommunicationPrep(comm.id)
@@ -307,14 +312,15 @@ function CommTracking({ comm, guests, groups }: { comm: Communication; guests: G
     const { coverage } = invitationCoverage(guests, invitationResponses)
     const lastVisit = new Map<string, string>()
     for (const v of activity) if (v.guest_id && !lastVisit.has(v.guest_id)) lastVisit.set(v.guest_id, v.created_at)
-    const sentAt = new Map(sends.map((s) => [s.guestId, s.sentAt]))
+    const sentAt = new Map(invitationSends.map((s) => [s.guestId, s.sentAt]))
     return { coverage, lastVisit, sentAt }
-  }, [showTrail, responses, activity, guests, sends])
+  }, [showTrail, responses, activity, guests, invitationSends])
   const trailOf = (g: Guest): Trail | null => trailData && {
     sentAt: trailData.sentAt.get(g.id) ?? (g.pairedWithId ? trailData.sentAt.get(g.pairedWithId) : undefined) ?? null,
     lastVisit: trailData.lastVisit.get(g.id) ?? null,
     coverage: trailData.coverage,
     nameById,
+    commName: invitationComm?.name ?? comm.name,
   }
 
   const statusOf = useMemo((): Map<string, GuestStatus> => {
@@ -735,6 +741,7 @@ export function MessageSuiviPage() {
           comm={selectedComm}
           guests={guests ?? []}
           groups={groups}
+          invitationComm={(comms ?? []).find((c) => /^m\s*-?\s*6\b/i.test(c.name.trim())) ?? null}
         />
       )}
 

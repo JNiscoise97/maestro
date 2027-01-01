@@ -1,5 +1,6 @@
 import { Eye, MessageCircle, Send } from "lucide-react"
 
+import { PROSPECT_LISTS, guestList } from "@/lib/prospect"
 import { cn } from "@/lib/utils"
 import type { Guest } from "@/types/domain"
 import { statusIn, type Coverage } from "./invitation-coverage"
@@ -34,10 +35,12 @@ export function InvitationTrail({ guest, trail }: { guest: Guest; trail: Trail }
   const by = c?.via === "party" && r ? (r.guestId ? trail.nameById.get(r.guestId) : null) ?? r.name : null
   const moments = c?.member ? Object.values(c.member.moments) : []
   const yesMoments = moments.filter((a) => a === "yes").length
+  const list = PROSPECT_LISTS.find((l) => l.value === guestList(guest))
 
   return (
     <div className="space-y-1.5 rounded-lg bg-muted/40 px-3 py-2 text-xs">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        {list && <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", list.color)}>{list.label}</span>}
         <Step icon={Send} ok={!!trail.sentAt} label={trail.sentAt ? `Invitation (${trail.commName}) reçue le ${day(trail.sentAt)}` : `Invitation (${trail.commName}) pas encore envoyée`} />
         <Step icon={Eye} ok={!!trail.lastVisit}
           label={trail.lastVisit ? `Vue · dernière visite le ${day(trail.lastVisit)}` : "Pas encore vue"} />

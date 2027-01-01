@@ -476,8 +476,8 @@ function CommTracking({ comm, guests, groups }: { comm: Communication; guests: G
                   const trail = trailOf(g)
                   return (
                     <div key={g.id} className={cn(trail && "pb-3")}>
-                    // Téléphone : nom complet sur une ligne, actions (prête, qui envoie, envoyé) sur la suivante.
-                    // À partir de 640 px : tout sur une ligne, nom tronqué si besoin.
+                    {/* Téléphone : nom complet sur une ligne, actions (prête, qui envoie, envoyé) sur la suivante.
+                       À partir de 640 px : tout sur une ligne, nom tronqué si besoin. */}
                     <div className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 sm:min-w-0 sm:flex-1 sm:flex-nowrap">
                         {status.kind === "direct" ? (

@@ -37,6 +37,10 @@ import { useGuestGroups, useGuests } from "@/hooks/queries/use-guests"
 import type { GuestGroup } from "@/types/domain"
 import type { CommSender, Communication, CommunicationPrep } from "@/services/supabase/communications"
 import { cn } from "@/lib/utils"
+import { useRsvpResponses } from "@/hooks/queries/use-rsvp"
+import { useInvitationActivity } from "./use-invitation-activity"
+import { invitationCoverage } from "./invitation-coverage"
+import { InvitationTrail, type Trail } from "./InvitationTrail"
 
 type SendFilter = "pending" | "sent" | "excluded"
 /** Filtre « qui envoie » de la liste. */
@@ -238,6 +242,10 @@ function CommTracking({ comm, guests, groups }: { comm: Communication; guests: G
   const [filter, setFilter] = useState<SendFilter>("pending")
   const [senderFilter, setSenderFilter] = useState<SenderFilter>("all")
   const [readyOnly, setReadyOnly] = useState(false)
+  // Suivi de l'invitation sous chaque invité : reçue, vue, réponse et message.
+  const [showTrail, setShowTrail] = useState(false)
+  const { data: responses = [] } = useRsvpResponses()
+  const { data: activity = [] } = useInvitationActivity()
   const { data: sends = [], isLoading } = useCommunicationSends(comm.id)
   const { data: prepRows = [] } = useCommunicationPrep(comm.id)
   const savePrep = useSaveCommunicationPrep(comm.id)
@@ -291,6 +299,23 @@ function CommTracking({ comm, guests, groups }: { comm: Communication; guests: G
   const nameById = useMemo(() => new Map(guests.map((g) => [g.id, g.fullName])), [guests])
 
   const sentDirectMap = useMemo(() => new Map(sends.map((s) => [s.guestId, s.id])), [sends])
+
+  // Réponses retenues (même calcul que l'onglet Invitations) et dernière visite de chacun (journal, récent d'abord).
+  const trailData = useMemo(() => {
+    if (!showTrail) return null
+    const invitationResponses = responses.filter((r) => r.wave === "invitation").sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    const { coverage } = invitationCoverage(guests, invitationResponses)
+    const lastVisit = new Map<string, string>()
+    for (const v of activity) if (v.guest_id && !lastVisit.has(v.guest_id)) lastVisit.set(v.guest_id, v.created_at)
+    const sentAt = new Map(sends.map((s) => [s.guestId, s.sentAt]))
+    return { coverage, lastVisit, sentAt }
+  }, [showTrail, responses, activity, guests, sends])
+  const trailOf = (g: Guest): Trail | null => trailData && {
+    sentAt: trailData.sentAt.get(g.id) ?? (g.pairedWithId ? trailData.sentAt.get(g.pairedWithId) : undefined) ?? null,
+    lastVisit: trailData.lastVisit.get(g.id) ?? null,
+    coverage: trailData.coverage,
+    nameById,
+  }
 
   const statusOf = useMemo((): Map<string, GuestStatus> => {
     const m = new Map<string, GuestStatus>()
@@ -422,6 +447,10 @@ function CommTracking({ comm, guests, groups }: { comm: Communication; guests: G
           <Checkbox checked={readyOnly} onCheckedChange={(v) => setReadyOnly(v === true)} />
           Prêtes seulement ({prepCounts.ready}/{pendingList.length} à envoyer)
         </label>
+        <label className="flex cursor-pointer items-center gap-2 text-xs">
+          <Checkbox checked={showTrail} onCheckedChange={(v) => setShowTrail(v === true)} />
+          Suivi de l'invitation (reçue, vue, réponse)
+        </label>
       </div>
 
       {isLoading ? (
@@ -444,10 +473,12 @@ function CommTracking({ comm, guests, groups }: { comm: Communication; guests: G
                 {groupGuests.map((g) => {
                   const status = statusOf.get(g.id)!
                   const p = prep(g.id)
+                  const trail = trailOf(g)
                   return (
+                    <div key={g.id} className={cn(trail && "pb-3")}>
                     // Téléphone : nom complet sur une ligne, actions (prête, qui envoie, envoyé) sur la suivante.
                     // À partir de 640 px : tout sur une ligne, nom tronqué si besoin.
-                    <div key={g.id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                    <div className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 sm:min-w-0 sm:flex-1 sm:flex-nowrap">
                         {status.kind === "direct" ? (
                           <CheckCircle2 className="size-4 text-green-500 shrink-0" />
@@ -524,6 +555,8 @@ function CommTracking({ comm, guests, groups }: { comm: Communication; guests: G
                         </Button>
                       </>) : null}
                       </div>
+                    </div>
+                    {trail && <div className="px-4"><InvitationTrail guest={g} trail={trail} /></div>}
                     </div>
                   )
                 })}

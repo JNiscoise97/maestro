@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/input"
 import { DAYS, RSVP } from "@/pages/sj-invitation/content"
 import { INVITATION_ROUTES } from "@/pages/sj-invitation/paths"
 import { simulateResponses } from "./invitation-demo"
+import { invitationCoverage, isNo, normalizeName as normalize, statusIn, type Coverage, type Status } from "./invitation-coverage"
 import { InvitationStats, type Forecast, type MomentStat, type SideStat, type Slice } from "./InvitationStats"
 
 /**
@@ -34,10 +35,6 @@ import { InvitationStats, type Forecast, type MomentStat, type SideStat, type Sl
  * « personnes concernées » dont le nom correspond à un seul invité.
  */
 
-/** unsure : « je ne sais pas encore ». */
-type Status = "yes" | "no" | "unsure" | "pending"
-/** member : la personne correspondante dans la réponse (formulaire par étapes), avec sa réponse par moment. */
-type Coverage = { response: RsvpResponse; via: "self" | "party"; member?: PartyMember }
 type SortKey = "family" | "name" | "status" | "date" | "list"
 /** conviés : au moins un moment coché · courrier : toutes les listes qui reçoivent un courrier · sans-moment : courrier sans moment. */
 type Scope = "invited" | "mailed" | "no-moment"
@@ -60,29 +57,6 @@ function flatten(nodes: GuestTreeNode[]): Guest[] {
   return nodes.flatMap((n) => [n.primary, ...(n.partner ? [n.partner] : []), ...flatten(n.children)])
 }
 
-const normalize = (s: string | null | undefined) =>
-  (s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z]/g, "")
-
-const isNo = (r: RsvpResponse) => r.attendance === "no" || r.attendance === "probably-not"
-
-const isUnsure = (r: RsvpResponse) => r.attendance === "probably"
-const ANSWER_STATUS: Record<MomentAnswer, Status> = { yes: "yes", no: "no", unsure: "unsure" }
-
-/** État d'un invité pour un moment donné (ou pour l'invitation, sans moment). */
-function statusIn(coverage: Map<string, Coverage>, guestId: string, momentId?: string): Status {
-  const c = coverage.get(guestId)
-  if (!c) return "pending"
-  if (isNo(c.response)) return "no"
-  // Formulaire par étapes : réponse de la personne pour ce moment (absente = moment non proposé).
-  if (c.member) {
-    if (!momentId) return isUnsure(c.response) ? "unsure" : "yes"
-    const a = c.member.moments[momentId]
-    return a ? ANSWER_STATUS[a] : "pending"
-  }
-  if (isUnsure(c.response)) return "unsure"
-  if (momentId && c.response.sequencesAttending && !c.response.sequencesAttending.includes(momentId)) return "no"
-  return "yes"
-}
 
 /** Nombre de personnes d'une réponse : ses personnes (formulaire par étapes), ou à défaut le nombre indiqué. */
 const peopleOf = (r: RsvpResponse) => (r.party ? r.party.length : (r.partySize ?? r.adults ?? 1))
@@ -129,50 +103,8 @@ export function InvitationEnLigneTab() {
     [responses, demoResponses],
   )
 
-  // Invité de la liste correspondant à une personne d'une réponse : par sa fiche, sinon par nom unique.
-  const memberGuestId = useMemo(() => {
-    const byName = new Map<string, Guest[]>()
-    for (const g of guests) {
-      const k = normalize(`${g.firstName}${g.lastName}`)
-      byName.set(k, [...(byName.get(k) ?? []), g])
-    }
-    return (m: PartyMember): string | null => {
-      if (m.guestId && guestById.has(m.guestId)) return m.guestId
-      const found = byName.get(normalize(`${m.firstName}${m.lastName}`))
-      return found?.length === 1 ? found[0].id : null
-    }
-  }, [guests, guestById])
-
-  const coverage = useMemo(() => {
-    const byName = new Map<string, Guest[]>()
-    for (const g of guests) {
-      const k = normalize(`${g.firstName}${g.lastName}`)
-      byName.set(k, [...(byName.get(k) ?? []), g])
-    }
-    const map = new Map<string, Coverage>()
-    const cover = (id: string | null | undefined, c: Coverage) => { if (id && !map.has(id)) map.set(id, c) }
-    for (const r of invitationResponses) {
-      const self = r.guestId ? guestById.get(r.guestId) : undefined
-      if (r.party?.length) {
-        // Formulaire par étapes : la première personne est celle qui répond ; les autres, par leur fiche
-        // (membres du foyer proposés), sinon par prénom + nom.
-        cover(self?.id, { response: r, via: "self", member: r.party[0] })
-        for (const m of r.party.slice(self ? 1 : 0)) {
-          const id = memberGuestId(m)
-          if (id) cover(id, { response: r, via: "party", member: m })
-        }
-        continue
-      }
-      // Anciennes réponses : la personne, son conjoint et les noms de la liste.
-      cover(self?.id, { response: r, via: "self" })
-      cover(self?.pairedWithId, { response: r, via: "party" })
-      for (const line of (r.partyNames ?? "").split("\n")) {
-        const found = byName.get(normalize(line))
-        if (found?.length === 1) cover(found[0].id, { response: r, via: "party" })
-      }
-    }
-    return map
-  }, [invitationResponses, guests, guestById, memberGuestId])
+  // Qui a répondu quoi (calcul partagé avec le suivi des communications).
+  const { coverage, memberGuestId } = useMemo(() => invitationCoverage(guests, invitationResponses), [guests, invitationResponses])
 
   // Personnes d'une réponse qui en dépendent encore : un membre qui a répondu depuis (lui-même ou via un proche)
   // est compté avec cette réponse plus récente, pas deux fois.
